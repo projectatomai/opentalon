@@ -2,14 +2,14 @@ import Foundation
 import Observation
 
 public enum OpenTalonCommunity {
-    public static let newsletter = URL(string: "https://newsletter.protomota.com/")!
+    public static let community = URL(string: "https://projectatom.ai/glimmer#trade-communities")!
     public static let website = URL(string: "https://opentalon.ai/")!
     public static let websiteHelp = website.appendingPathComponent("help")
-    public static let support = URL(string: "https://protomota.com/support?app=opentalon")!
-    public static let feedback = URL(string: "https://protomota.com/apps?app=opentalon#feedback")!
+    public static let support = URL(string: "https://opentalon.ai/help")!
+    public static let feedback = URL(string: "https://projectatom.ai/apps?app=opentalon#feedback")!
     public static let appStoreReview = URL(string: "https://apps.apple.com/app/id6833695057?action=write-review")!
-    public static let protomota = URL(string: "https://protomota.com/")!
-    public static let protomotaApps = URL(string: "https://protomota.com/apps")!
+    public static let protomota = URL(string: "https://projectatom.ai/")!
+    public static let protomotaApps = URL(string: "https://projectatom.ai/apps")!
 }
 
 @MainActor

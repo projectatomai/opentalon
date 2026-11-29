@@ -305,7 +305,7 @@ struct OpenTalonSupportTicketsView: View {
                     .font(.caption).foregroundStyle(colors.muted)
             }.frame(maxWidth: .infinity, alignment: .leading).padding()
             if submittedTicketID == ticket.id {
-                Label("Your request was sent to Protomota. Check this ticket or your Apple account email for confirmation.",
+                Label("Your support request was sent. Check this ticket or your Apple account email for confirmation.",
                       systemImage: "checkmark.circle")
                     .font(.callout).frame(maxWidth: .infinity, alignment: .leading).padding()
                     .accessibilityIdentifier("supportRequestSent")

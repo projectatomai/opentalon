@@ -503,11 +503,11 @@ const local = [
     { client: { enum: ['codex', 'claude-code', 'gemini'] } },
     ['client']
   ),
-  tool('open_company_website', 'Visit Protomota'),
-  tool('open_newsletter', 'Visit the Protomota newsletter in your browser'),
+  tool('open_company_website', 'Visit the project website'),
+  tool('open_newsletter', 'Open the product updates link in your browser'),
   tool(
     'open_support_link',
-    'Open a Protomota support page',
+    'Open an app support page',
     { kind: { enum: ['coffee', 'setup'] } },
     ['kind']
   ),

@@ -76,11 +76,11 @@ private struct ReviewInvitation: View {
                 }
                 .background(SupportShareAnchor(view: sharePicker.anchor).allowsHitTesting(false))
                 Button { visit("support", url: OpenTalonCommunity.support) } label: {
-                    row("Open a Support Ticket", detail: "Create a ticket or follow replies on the Protomota website",
+                    row("Get App Help", detail: "Find answers or contact OpenTalon support",
                         symbol: "headphones", action: "support")
                 }
                 Button { visit("apps", url: OpenTalonCommunity.protomotaApps) } label: {
-                    row("More Free Apps by Protomota", detail: "Explore more free apps from our studio",
+                    row("More Free Apps from Project ATOM", detail: "Explore more free apps from Project ATOM",
                         symbol: "arrow.up.right.square", action: "apps")
                 }
             }
@@ -671,9 +671,9 @@ struct AboutView: View {
                     support("Feedback", "Tell us what works and what could be better.",
                             "Send Feedback", OpenTalonCommunity.feedback, "bubble.left.and.bubble.right")
                     support("Technical Support", "Free help from a real person with setup or troubleshooting.",
-                            "Open a support ticket", OpenTalonCommunity.support, "headphones")
-                    support("Protomota newsletter", "Get new releases and notes from the studio.",
-                            "Get product updates", OpenTalonCommunity.newsletter, "envelope")
+                            "Get App Help", OpenTalonCommunity.support, "headphones")
+                    support("Glimmer community", "Connect with other people using Project ATOM apps.",
+                            "Explore the community", OpenTalonCommunity.community, "person.2")
                 }
                 VStack(alignment: .leading, spacing: 16) {
                     Divider()
@@ -738,7 +738,7 @@ struct AboutView: View {
         HStack(spacing: 8) {
             ProtomotaProductPill()
             Link(destination: OpenTalonCommunity.website) { Label("OpenTalon website", systemImage: "globe") }
-            Link(destination: URL(string: "https://github.com/protomota/opentalon")!) {
+            Link(destination: URL(string: "https://github.com/projectatomai/opentalon")!) {
                 Label("View source on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
             }
         }
@@ -784,7 +784,7 @@ private struct ProtomotaProductPill: View {
                         .clipShape(.rect(cornerRadius: 6))
                         .accessibilityHidden(true)
                 }
-                Text("A Protomota Product").font(.system(size: 13.5, weight: .semibold))
+                Text("A Project ATOM app").font(.system(size: 13.5, weight: .semibold))
                 Image(systemName: "arrow.up.right")
                     .font(.caption.weight(.medium))
                     .accessibilityHidden(true)
@@ -797,8 +797,8 @@ private struct ProtomotaProductPill: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("A Protomota Product")
-        .help("Visit protomota.com")
+        .accessibilityLabel("A Project ATOM app")
+        .help("Visit projectatom.ai")
     }
 }
 

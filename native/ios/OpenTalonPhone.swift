@@ -1013,7 +1013,7 @@ private struct SyncSettingsView: View {
                 settingsActionLabel("Send Feedback", systemImage: "bubble.left.and.bubble.right")
             }
             Link(destination: OpenTalonCommunity.protomotaApps) {
-                settingsActionLabel("More Free Apps by Protomota", systemImage: "arrow.up.right")
+                settingsActionLabel("More Free Apps from Project ATOM", systemImage: "arrow.up.right")
             }
         }
         .listRowBackground(colors.card)
@@ -1054,14 +1054,14 @@ private struct SyncSettingsView: View {
     private var protomotaProductPill: some View {
         Link(destination: OpenTalonCommunity.protomota) {
             HStack(spacing: 8) {
-                Image("ProtomotaLogo")
+                Image("ProjectAtomLogo")
                     .renderingMode(.original)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 22, height: 22)
                     .clipShape(.rect(cornerRadius: 6))
                     .accessibilityHidden(true)
-                Text("A Protomota Product").font(.subheadline.weight(.semibold))
+                Text("A Project ATOM app").font(.subheadline.weight(.semibold))
                 Image(systemName: "arrow.up.right")
                     .font(.caption.weight(.medium))
                     .accessibilityHidden(true)
@@ -1079,10 +1079,10 @@ private struct SyncSettingsView: View {
     }
 
     private var productUpdatesSection: some View {
-        Section("Product updates") {
-            Link(destination: OpenTalonCommunity.newsletter) {
+        Section("Community") {
+            Link(destination: OpenTalonCommunity.community) {
                 HStack {
-                    settingsActionLabel("Protomota newsletter", systemImage: "envelope")
+                    settingsActionLabel("Glimmer community", systemImage: "person.2")
                     Spacer(minLength: 12)
                     Image(systemName: "arrow.up.right")
                         .font(.caption.weight(.medium))
