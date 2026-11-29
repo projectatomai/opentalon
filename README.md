@@ -16,6 +16,8 @@
 
 ---
 
+Want to help build, test, or document the app? Read the [contribution guide](CONTRIBUTING.md).
+
 ## Plan your work on Mac
 
 OpenTalon keeps your tasks, projects, notes, and attachments on your Mac. The board shows what’s ready to start, what you’ve handed off, and what’s done.
