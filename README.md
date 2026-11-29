@@ -125,17 +125,13 @@ OpenTalon is free, and its source is open under the [public domain (Unlicense)](
 
 ---
 
-<p align="center">
-  <a href="https://protomota.com"><img src="docs/readme/protomota-logo.png" width="40" height="40" alt="Protomota"></a>
-</p>
-
-<p align="center"><strong>Made by <a href="https://protomota.com">Protomota</a>.</strong> Free apps, open source and public domain (Unlicense).</p>
+<p align="center"><strong>A <a href="https://projectatom.ai/">Project ATOM</a> app.</strong> Free, open source, and in the public domain (Unlicense).</p>
 
 <p align="center">
   <a href="https://opentalon.ai">OpenTalon</a> ·
   <a href="https://inkspring.ai">Inkspring</a> ·
   <a href="https://jotley.ai">Jotley</a> ·
-  <a href="https://glimmertoday.com">Glimmer</a> ·
+  <a href="https://glimmertoday.ai">Glimmer</a> ·
   <a href="https://pulsecanvas.ai">PulseCanvas</a> ·
   <a href="https://voxley.si">Voxley</a> ·
   <a href="https://textley.ai">Textley</a> ·
@@ -143,4 +139,4 @@ OpenTalon is free, and its source is open under the [public domain (Unlicense)](
   <a href="https://bucksley.ai">Bucksley</a>
 </p>
 
-<p align="center"><a href="https://lab.protomota.com">Join the Lab</a> · <a href="https://newsletter.protomota.com">Newsletter</a> · <a href="https://protomota.com/open-source">Open source at Protomota</a></p>
+<p align="center"><a href="https://projectatom.ai/apps">Project ATOM apps</a> · <a href="https://projectatom.ai/apps#open-source">Open-source projects</a></p>

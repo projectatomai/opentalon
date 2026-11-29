@@ -51,7 +51,7 @@ To revoke access, turn off **Let my agent use OpenTalon**. Resetting the key upd
 
 ## Setup help
 
-Use **Get App Help** in Settings or About OpenTalon to open or manage a support ticket. [Protomota Support for OpenTalon](https://protomota.com/support?app=opentalon)
+Use **Get App Help** in Settings or About OpenTalon to open or manage a support ticket. [OpenTalon Help](https://opentalon.ai/help)
 
 ## Verification boundary
 
