@@ -809,7 +809,6 @@ private struct SyncSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("appearanceTheme") private var theme = OpenTalonTheme.system
-    @State private var showTechnicalSupport = false
     @State private var showIntroduction = false
     @AppStorage(PhoneWorkspace.pickupAlertsKey) private var pickupAlerts = false
     @State private var notificationDenied = false
@@ -852,7 +851,6 @@ private struct SyncSettingsView: View {
             }
         }
         .modifier(PhoneListAppearance(background: settingsBackground))
-        .sheet(isPresented: $showTechnicalSupport) { OpenTalonSupportTicketsView() }
     }
 
     private var trashSection: some View {
@@ -992,11 +990,6 @@ private struct SyncSettingsView: View {
             }
             .accessibilityIdentifier("settingsGettingStarted")
             .fullScreenCover(isPresented: $showIntroduction) { PhoneIntroduction { showIntroduction = false } }
-            Button { showTechnicalSupport = true } label: {
-                settingsActionLabel("Open a Support Ticket", systemImage: "headphones")
-            }
-            .accessibilityIdentifier("settingsTechnicalSupport")
-
             Link(destination: OpenTalonCommunity.websiteHelp) {
                 settingsActionLabel("Setup and Troubleshooting", systemImage: "book")
             }
