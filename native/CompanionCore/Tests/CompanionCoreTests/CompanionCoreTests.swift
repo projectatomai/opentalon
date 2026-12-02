@@ -150,28 +150,6 @@ import Testing
     }
 }
 
-@MainActor
-@Test func reviewInvitationCanBeRequestedOnceAfterThreeActivities() throws {
-    let suite = "OpenTalonReviewTests." + UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: suite))
-    defer { defaults.removePersistentDomain(forName: suite) }
-
-    let initial = OpenTalonReviewMilestone(defaults: defaults)
-    initial.recordActivity()
-    initial.recordActivity()
-    #expect(!initial.takeRequest())
-
-    let resumed = OpenTalonReviewMilestone(defaults: defaults)
-    resumed.recordActivity()
-    #expect(resumed.isDue)
-    #expect(resumed.takeRequest())
-    #expect(!resumed.takeRequest())
-
-    let afterDismissal = OpenTalonReviewMilestone(defaults: defaults)
-    afterDismissal.recordActivity()
-    #expect(!afterDismissal.takeRequest())
-}
-
 @Test func retriesKeepRequestIdentityAndWaitForTheAppliedRevision() throws {
     let workspace = UUID()
     let request = PhoneRequest(workspaceID: workspace, action: .create(

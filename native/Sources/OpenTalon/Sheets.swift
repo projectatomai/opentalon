@@ -21,7 +21,6 @@ struct SheetContent: View {
                 }
                 .frame(width: 610, height: model.canUseAgents ? 535 : 250)
                 .toggleStyle(GlassToggleStyle())
-            case .review: ReviewInvitation()
             case .agentChat: AgentChatView()
             case .project(let board): ProjectEditor(board: board)
             case .projectFolder(let board): ProjectFolderEditor(board: board)
@@ -37,121 +36,6 @@ struct SheetContent: View {
         .tint(palette.accent)
         .buttonStyle(GlassActionStyle())
         .background(palette.panel)
-    }
-}
-
-private struct ReviewInvitation: View {
-    @Environment(WorkspaceModel.self) private var model
-    @Environment(\.openURL) private var openURL
-    @Environment(\.palette) private var palette
-    @State private var opened: Set<String> = []
-    @State private var sharePicker = SupportSharePicker()
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().scaledToFit().frame(width: 58, height: 58)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Free software.\nSupported by people.")
-                        .font(.system(size: 26, weight: .semibold, design: .serif))
-                        .accessibilityAddTraits(.isHeader)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Help more people discover OpenTalon and tell us what we can improve.")
-                        .foregroundStyle(palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            VStack(spacing: 8) {
-                Button { visit("feedback", url: OpenTalonCommunity.feedback) } label: {
-                    row("Send feedback", detail: "Tell us what’s working and what could be better",
-                        symbol: "bubble.left.and.bubble.right", action: "feedback")
-                }
-                Button {
-                    if sharePicker.show() { opened.insert("share") }
-                } label: {
-                    row("Share OpenTalon", detail: "Send someone a link to the app",
-                        symbol: "square.and.arrow.up", action: "share")
-                }
-                .background(SupportShareAnchor(view: sharePicker.anchor).allowsHitTesting(false))
-                Button { visit("support", url: OpenTalonCommunity.support) } label: {
-                    row("Get App Help", detail: "Find answers or contact OpenTalon support",
-                        symbol: "headphones", action: "support")
-                }
-                Button { visit("apps", url: OpenTalonCommunity.protomotaApps) } label: {
-                    row("More Free Apps from Project ATOM", detail: "Explore more free apps from Project ATOM",
-                        symbol: "arrow.up.right.square", action: "apps")
-                }
-            }
-            .buttonStyle(.plain)
-            Text("Checkmarks show which buttons you’ve opened.")
-                .font(.caption).foregroundStyle(palette.muted)
-            Divider()
-            HStack {
-                Spacer()
-                Button("Done") { model.sheet = nil }
-                    .keyboardShortcut(.cancelAction)
-            }
-        }
-        .padding(24)
-        .frame(width: 500)
-    }
-
-    private func visit(_ action: String, url: URL) {
-        openURL(url) { accepted in
-            if accepted { opened.insert(action) }
-        }
-    }
-
-    private func row(_ title: String, detail: String, symbol: String, action: String) -> some View {
-        let visited = opened.contains(action)
-        return HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(palette.actionAccent)
-                .frame(width: 22).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.callout.weight(.semibold))
-                Text(detail).font(.caption).foregroundStyle(palette.muted)
-            }
-            Spacer(minLength: 8)
-            Image(systemName: visited ? "checkmark.circle.fill" : "arrow.up.right")
-                .foregroundStyle(palette.actionAccent)
-                .accessibilityLabel(visited ? "Previously opened" : "Open")
-        }
-        .padding(12)
-        .background(palette.card, in: .rect(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(palette.actionAccent.opacity(palette.dark ? 0.48 : 0.42))
-                .allowsHitTesting(false)
-        }
-        .contentShape(.rect(cornerRadius: 12))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct SupportShareAnchor: NSViewRepresentable {
-    let view: NSView
-    func makeNSView(context: Context) -> NSView { view }
-    func updateNSView(_ nsView: NSView, context: Context) {}
-}
-
-@MainActor
-private final class SupportSharePicker: NSObject, NSSharingServicePickerDelegate {
-    let anchor = NSView()
-    private var picker: NSSharingServicePicker?
-
-    func show() -> Bool {
-        guard picker == nil, anchor.window != nil else { return false }
-        let picker = NSSharingServicePicker(items: [OpenTalonCommunity.website])
-        self.picker = picker
-        picker.delegate = self
-        picker.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
-        return true
-    }
-
-    nonisolated func sharingServicePicker(_ sharingServicePicker: NSSharingServicePicker, didChoose service: NSSharingService?) {
-        Task { @MainActor in self.picker = nil }
     }
 }
 
@@ -654,40 +538,15 @@ private struct SendView: View {
 }
 
 struct AboutView: View {
-    @Environment(WorkspaceModel.self) private var model
     @Environment(\.palette) private var palette
 
     var body: some View {
         ThemedScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 masthead
-                HStack {
-                    Link(destination: OpenTalonCommunity.support) { Label("Get App Help", systemImage: "headphones") }
-                    Link(destination: OpenTalonCommunity.websiteHelp) { Label("Setup and Troubleshooting", systemImage: "book") }
-                    Button("Share or send feedback", systemImage: "heart") { model.sheet = .review }
-                }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 195), spacing: 14, alignment: .top)],
-                          alignment: .leading, spacing: 14) {
-                    support("Feedback", "Tell us what works and what could be better.",
-                            "Send Feedback", OpenTalonCommunity.feedback, "bubble.left.and.bubble.right")
-                    support("Technical Support", "Free help from a real person with setup or troubleshooting.",
-                            "Get App Help", OpenTalonCommunity.support, "headphones")
-                    support("Glimmer community", "Connect with other people using Project ATOM apps.",
-                            "Explore the community", OpenTalonCommunity.community, "person.2")
-                }
                 VStack(alignment: .leading, spacing: 16) {
                     Divider()
-                    ViewThatFits(in: .horizontal) {
-                        HStack {
-                            siteLinks
-                            Spacer(minLength: 16)
-                            copyright
-                        }
-                        VStack(alignment: .leading, spacing: 10) {
-                            siteLinks
-                            copyright
-                        }
-                    }
+                    siteLinks
                 }
             }
             .frame(maxWidth: 980)
@@ -735,8 +594,8 @@ struct AboutView: View {
     }
 
     private var siteLinks: some View {
-        HStack(spacing: 8) {
-            ProtomotaProductPill()
+        HStack(spacing: 16) {
+            Link(destination: OpenTalonCommunity.websiteHelp) { Label("Setup and Troubleshooting", systemImage: "book") }
             Link(destination: OpenTalonCommunity.website) { Label("OpenTalon website", systemImage: "globe") }
             Link(destination: URL(string: "https://github.com/projectatomai/opentalon")!) {
                 Label("View source on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
@@ -745,61 +604,6 @@ struct AboutView: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
-    private var copyright: some View {
-        Text("A Project ATOM project").font(.system(size: 12)).foregroundStyle(palette.muted).fixedSize()
-    }
-
-    private func support(_ title: String, _ detail: String, _ label: String, _ url: URL, _ icon: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: icon).font(.system(size: 16, weight: .medium))
-                .foregroundStyle(palette.actionAccent)
-                .frame(width: 36, height: 36)
-                .background(palette.well, in: .rect(cornerRadius: 11))
-                .accessibilityHidden(true)
-            Text(title).font(.system(size: 14, weight: .semibold)).accessibilityAddTraits(.isHeader)
-            Text(detail).font(.system(size: 13)).foregroundStyle(palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 6)
-            Link(destination: url) {
-                HStack(spacing: 5) {
-                    Text(label)
-                    Image(systemName: "arrow.up.right").font(.system(size: 9)).accessibilityHidden(true)
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: 192, alignment: .topLeading)
-        .surface(18)
-    }
-}
-
-private struct ProtomotaProductPill: View {
-    var body: some View {
-        Link(destination: OpenTalonCommunity.protomota) {
-            HStack(spacing: 10) {
-                if let logo = Artwork.protomota {
-                    Image(nsImage: logo).renderingMode(.original).resizable().scaledToFit()
-                        .frame(width: 22, height: 22)
-                        .clipShape(.rect(cornerRadius: 6))
-                        .accessibilityHidden(true)
-                }
-                Text("A Project ATOM app").font(.system(size: 13.5, weight: .semibold))
-                Image(systemName: "arrow.up.right")
-                    .font(.caption.weight(.medium))
-                    .accessibilityHidden(true)
-            }
-            .padding(.leading, 10)
-            .padding(.trailing, 16)
-            .padding(.vertical, 9)
-            .foregroundStyle(.white)
-            .background(.black, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("A Project ATOM app")
-        .help("Visit projectatom.ai")
-    }
 }
 
 struct WebLink: View {

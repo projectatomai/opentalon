@@ -209,7 +209,6 @@ private struct FeatherOutline: Shape {
 }
 
 enum Artwork {
-    static let protomota = Bundle.main.url(forResource: "project-atom-logo", withExtension: "png").flatMap(NSImage.init(contentsOf:))
     static let wordmark = Bundle.main.url(forResource: "wordmark", withExtension: "png").flatMap(NSImage.init(contentsOf:))
 }
 

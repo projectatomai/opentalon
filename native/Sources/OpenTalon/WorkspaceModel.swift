@@ -4,13 +4,12 @@ import Observation
 import SwiftUI
 
 enum WorkspaceSheet: Identifiable {
-    case settings, connectionIntroduction, connectionSetup, review, agentChat, project(Board?), projectFolder(Board), task(WorkStatus), send, icon(Board), preview(Preview)
+    case settings, connectionIntroduction, connectionSetup, agentChat, project(Board?), projectFolder(Board), task(WorkStatus), send, icon(Board), preview(Preview)
     var id: String {
         switch self {
         case .settings: "settings"
         case .connectionIntroduction: "connection-introduction"
         case .connectionSetup: "connection-setup"
-        case .review: "review"
         case .agentChat: "agent-chat"
         case .project: "project"
         case .projectFolder: "project-folder"
@@ -40,7 +39,6 @@ final class WorkspaceModel {
     @ObservationIgnored let service = Service()
     @ObservationIgnored let profile: URL
     @ObservationIgnored let phoneCompanion: PhoneCompanion
-    let reviewMilestone: OpenTalonReviewMilestone
     let agentChat: AgentChat
     let taskAssistant: MacTaskAssistant
     @ObservationIgnored var appearanceChanged: ((Theme) -> Void)?
@@ -75,7 +73,6 @@ final class WorkspaceModel {
         taskAssistant = MacTaskAssistant(profile: profile)
         phoneCompanion = PhoneCompanion(profile: profile, isolated: !useDefaults)
         defaults = useDefaults ? .standard : nil
-        reviewMilestone = OpenTalonReviewMilestone(defaults: defaults)
         if let data = defaults?.data(forKey: "BoardOptions"),
            let saved = try? JSONDecoder().decode([String: ViewOptions].self, from: data) {
             options = saved
@@ -182,7 +179,6 @@ final class WorkspaceModel {
         fields["newProjectName"] = newProjectName
         let result: ItemResponse = try await service.call(newProjectName == nil ? "create_task" : "capture_task", fields)
         scheduleRefresh()
-        reviewMilestone.recordActivity()
         createdTask = result.task
         return result.task
     }
@@ -352,7 +348,6 @@ final class WorkspaceModel {
             fields["boardId"] = boardId ?? item.boardId
             if let anchor { fields[before ? "beforeId" : "afterId"] = anchor }
             try await self.sendable("move_task", fields, title: item.title, choosingModel: status == .sent && item.status != .sent)
-            if item.status != .done && status == .done { self.reviewMilestone.recordActivity() }
             if let boardId, case .board = self.page, self.board?.id != boardId, self.pendingSend == nil {
                 self.navigate(.board(boardId))
             }
@@ -393,7 +388,6 @@ final class WorkspaceModel {
         perform {
             do {
                 try await self.mutate(all ? "reorder_all_tasks" : "reorder_tasks", fields)
-                if item.status != .done && status == .done { self.reviewMilestone.recordActivity() }
                 if sorted {
                     self.options[key, default: ViewOptions()].sort = BoardSort.manual.rawValue
                     self.defaults?.set(try? JSONEncoder().encode(self.options), forKey: "BoardOptions")

@@ -1,7 +1,6 @@
 import CloudKit
 import CompanionCore
 import QuickLook
-import StoreKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -210,33 +209,6 @@ private struct PhoneListAppearance: ViewModifier {
     }
 }
 
-private struct PhoneReviewPrompt: ViewModifier {
-    @Environment(PhoneWorkspace.self) private var workspace
-    @Environment(\.requestReview) private var requestReview
-    @Environment(\.scenePhase) private var phase
-    @State private var visible = false
-
-    let isSelected: Bool
-
-    private var canRequestReview: Bool {
-        visible && isSelected && phase == .active && workspace.snapshot != nil
-            && workspace.canRequestAppStoreReview && workspace.reviewMilestone.isDue
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear { visible = true }
-            .onDisappear { visible = false }
-            .task(id: canRequestReview) {
-                guard canRequestReview else { return }
-                do { try await Task.sleep(for: .seconds(2)) }
-                catch { return }
-                guard !Task.isCancelled, canRequestReview, workspace.reviewMilestone.takeRequest() else { return }
-                requestReview()
-            }
-    }
-}
-
 @main
 struct OpenTalonPhone: App {
     @UIApplicationDelegateAdaptor(PhoneNotificationDelegate.self) private var notificationDelegate
@@ -249,10 +221,6 @@ struct OpenTalonPhone: App {
             CompanionHome()
                 .environment(workspace)
                 .preferredColorScheme(theme.colorScheme)
-                .task(id: phase) {
-                    guard phase == .active else { return }
-                    await workspace.checkAppStoreInstall()
-                }
                 .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
                     workspace.accountDidChange()
                 }
@@ -308,7 +276,6 @@ struct CompanionHome: View {
                         .safeAreaInset(edge: .top, spacing: 0) { savedIdeaReady(colors: colors) }
                         .navigationTitle("Today")
                         .toolbar { controls }
-                        .modifier(PhoneReviewPrompt(isSelected: page == .today && !showAddTask))
                 } else {
                     syncUnavailable(colors: colors)
                 }
@@ -325,7 +292,6 @@ struct CompanionHome: View {
                     ProjectsView()
                         .navigationTitle("Projects")
                         .toolbar { controls }
-                        .modifier(PhoneReviewPrompt(isSelected: page == .projects && !showAddTask))
                 }
             }
             .tint(colors.text)
@@ -347,7 +313,6 @@ struct CompanionHome: View {
                 QueueView()
                     .navigationTitle("Queue")
                     .toolbar { controls }
-                    .modifier(PhoneReviewPrompt(isSelected: page == .queue && !showAddTask))
             }
             .tint(colors.text)
             .safeAreaInset(edge: .bottom, spacing: 0) { taskToast }
@@ -832,9 +797,7 @@ private struct SyncSettingsView: View {
                     Form {
                         appearanceSection
                         helpSection
-                        supportSection
                         aboutSection
-                        productUpdatesSection
                     }
                 }
             } else {
@@ -844,9 +807,7 @@ private struct SyncSettingsView: View {
                     diagnosticsSection
                     trashSection
                     helpSection
-                    supportSection
                     aboutSection
-                    productUpdatesSection
                 }
             }
         }
@@ -984,7 +945,7 @@ private struct SyncSettingsView: View {
     }
 
     private var helpSection: some View {
-        Section("Support") {
+        Section("Help") {
             Button { showIntroduction = true } label: {
                 settingsActionLabel("Getting started", systemImage: "hand.wave")
             }
@@ -992,21 +953,6 @@ private struct SyncSettingsView: View {
             .fullScreenCover(isPresented: $showIntroduction) { PhoneIntroduction { showIntroduction = false } }
             Link(destination: OpenTalonCommunity.websiteHelp) {
                 settingsActionLabel("Setup and Troubleshooting", systemImage: "book")
-            }
-        }
-        .listRowBackground(colors.card)
-    }
-
-    private var supportSection: some View {
-        Section("Support OpenTalon") {
-            ShareLink(item: OpenTalonCommunity.website) {
-                settingsActionLabel("Share OpenTalon", systemImage: "square.and.arrow.up")
-            }
-            Link(destination: OpenTalonCommunity.feedback) {
-                settingsActionLabel("Send Feedback", systemImage: "bubble.left.and.bubble.right")
-            }
-            Link(destination: OpenTalonCommunity.protomotaApps) {
-                settingsActionLabel("More Free Apps from Project ATOM", systemImage: "arrow.up.right")
             }
         }
         .listRowBackground(colors.card)
@@ -1037,54 +983,8 @@ private struct SyncSettingsView: View {
             Text("Version \(appVersion) (\(appBuild))")
                 .foregroundStyle(colors.muted)
                 .accessibilityIdentifier("settingsAppVersion")
-            protomotaProductPill
         } header: {
             Text("About").foregroundStyle(colors.muted)
-        }
-        .listRowBackground(colors.card)
-    }
-
-    private var protomotaProductPill: some View {
-        Link(destination: OpenTalonCommunity.protomota) {
-            HStack(spacing: 8) {
-                Image("ProjectAtomLogo")
-                    .renderingMode(.original)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 22, height: 22)
-                    .clipShape(.rect(cornerRadius: 6))
-                    .accessibilityHidden(true)
-                Text("A Project ATOM app").font(.subheadline.weight(.semibold))
-                Image(systemName: "arrow.up.right")
-                    .font(.caption.weight(.medium))
-                    .accessibilityHidden(true)
-            }
-            .padding(.leading, 10)
-            .padding(.trailing, 16)
-            .frame(minHeight: 44)
-            .foregroundStyle(.white)
-            .background(.black, in: Capsule())
-            .overlay { Capsule().strokeBorder(.white.opacity(0.14)) }
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("settings.protomotaProduct")
-    }
-
-    private var productUpdatesSection: some View {
-        Section("Community") {
-            Link(destination: OpenTalonCommunity.community) {
-                HStack {
-                    settingsActionLabel("Glimmer community", systemImage: "person.2")
-                    Spacer(minLength: 12)
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(colors.actionAccent)
-                        .accessibilityHidden(true)
-                }
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                .contentShape(Rectangle())
-            }
         }
         .listRowBackground(colors.card)
     }

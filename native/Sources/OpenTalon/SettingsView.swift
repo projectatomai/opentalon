@@ -38,9 +38,7 @@ struct SettingsView: View {
                     Divider()
                     ConnectionSetup()
                     Divider()
-                    section("Support", "Get help with OpenTalon on Mac, iPhone, or iPad.")
-                    WebLink(title: "Open a Support Ticket", url: OpenTalonCommunity.support.absoluteString,
-                            symbol: "headphones")
+                    section("Help", "Guides for Mac, iPhone, and iPad.")
                     WebLink(title: "Setup and Troubleshooting", url: OpenTalonCommunity.websiteHelp.absoluteString,
                             symbol: "book")
                 }

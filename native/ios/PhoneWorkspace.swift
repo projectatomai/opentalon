@@ -2,30 +2,12 @@ import CloudKit
 import CompanionCore
 import Foundation
 import Observation
-import StoreKit
 import UserNotifications
 
 @MainActor
 @Observable
 final class PhoneWorkspace {
     static let pickupAlertsKey = "agentPickupAlerts"
-    let reviewMilestone = OpenTalonReviewMilestone()
-    private(set) var publicReviewsAvailable = false
-
-    var canRequestAppStoreReview: Bool {
-        #if DEBUG && targetEnvironment(simulator)
-        true
-        #else
-        publicReviewsAvailable
-        #endif
-    }
-
-    func checkAppStoreInstall() async {
-        guard !publicReviewsAvailable else { return }
-        guard case .verified(let transaction) = try? await AppTransaction.shared else { return }
-        publicReviewsAvailable = transaction.environment == .production
-    }
-
     struct UnsavedNotes: Codable {
         let text: String
         let message: String
@@ -486,14 +468,6 @@ final class PhoneWorkspace {
                         }
                     }
                     try save(updated)
-                    if receipt.outcome == .applied {
-                        switch request.action {
-                        case .create, .complete, .forceComplete,
-                             .editField(_, _, .status(.done, _, _, _)), .setField(_, _, .status(.done, _, _, _)):
-                            reviewMilestone.recordActivity()
-                        default: break
-                        }
-                    }
                     try? await cloud.retire(receipt.requestID)
                 } else if let message = receipt.message, updated.waiting[receipt.requestID] != message {
                     updated.waiting[receipt.requestID] = message

@@ -15,10 +15,6 @@ struct WorkspaceView: View {
             model.createdTask == nil && model.workspace?.agentRuns.contains(where: \.active) != true
     }
 
-    private var canPresentReview: Bool {
-        canOfferConnectionIntroduction && model.reviewMilestone.isDue
-    }
-
     var body: some View {
         @Bindable var model = model
         HStack(spacing: 0) {
@@ -113,12 +109,6 @@ struct WorkspaceView: View {
         }
         .task(id: canOfferConnectionIntroduction) {
             if canOfferConnectionIntroduction { model.offerConnectionIntroduction() }
-        }
-        .task(id: canPresentReview) {
-            guard canPresentReview else { return }
-            do { try await Task.sleep(for: .seconds(11)) } catch { return }
-            guard !Task.isCancelled, canPresentReview, model.reviewMilestone.takeRequest() else { return }
-            model.sheet = .review
         }
         .onExitCommand {
             if model.selection != nil && model.canLeave() { model.selection = nil }

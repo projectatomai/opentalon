@@ -106,7 +106,6 @@ install -m 644 "$source_dir/assets/installer-background.tiff" "$resources/instal
 
 install -m 644 "$source_dir/assets/opentalon-logo-1024.png" "$resources/assets/opentalon-logo-1024.png"
 install -m 644 "$repo/assets/claude-mark.png" "$repo/assets/openai-mark.png" "$repo/assets/gemini-mark.png" "$resources/"
-magick "$repo/assets/project-atom-logo.png" -resize 88x88 "$resources/project-atom-logo.png"
 magick "$repo/assets/opentalon-wordmark.png" -resize 720x "$resources/wordmark.png"
 for module in task-activity task-history task-files store contracts comments mcp mcp-bridge mcp-extension agent-readiness agent-runner agent-setup agent-models gemini-agent; do
   install -m 644 "$source_dir/runtime/$module.cjs" "$resources/service/$module.cjs"
